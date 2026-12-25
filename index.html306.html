@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spotlight: Families Near and Far — 20 Interactive Games</title>
+<style>
+  :root {
+    --primary: #4f46e5;
+    --secondary: #ec4899;
+    --accent: #f59e0b;
+    --success: #10b981;
+    --danger: #ef4444;
+    --bg: #f0f9ff;
+    --card: #ffffff;
+    --text: #1e293b;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    margin: 0; padding: 0;
+    background: linear-gradient(135deg, #e0f2fe 0%, #fce7f3 50%, #fef3c7 100%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(90deg, #4338ca, #7e22ce, #db2777);
+    color: white;
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo-area h1 { margin: 0; font-size: 1.5rem; letter-spacing: 0.5px; }
+  .logo-area p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.9; }
+  .stats-bar {
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  }
+  .badge {
+    background: rgba(255,255,255,0.2);
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.95rem;
+    backdrop-filter: blur(4px);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-music {
+    background: #fbbf24; color: #1e293b; border: none;
+    padding: 8px 14px; border-radius: 20px; font-weight: bold;
+    cursor: pointer; transition: transform 0.15s;
+  }
+  .btn-music:hover { transform: scale(1.05); }
+
+  nav {
+    display: flex; justify-content: center; gap: 10px;
+    padding: 14px; flex-wrap: wrap;
+    background: rgba(255,255,255,0.7);
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .tab-btn {
+    padding: 10px 18px; border: none; border-radius: 12px;
+    font-size: 1rem; font-weight: bold; cursor: pointer;
+    background: white; color: var(--primary);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--primary); color: white; transform: translateY(-2px);
+  }
+
+  .container { max-width: 1050px; margin: 24px auto; padding: 0 16px 60px; }
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .games-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 16px;
+  }
+  .game-card {
+    background: white; border-radius: 16px; padding: 18px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+    border: 3px solid transparent;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .game-card:hover { transform: translateY(-4px); border-color: var(--primary); }
+  .game-card.completed { border-color: var(--success); background: #ecfdf5; }
+  .game-num {
+    display: inline-block; background: #e0e7ff; color: var(--primary);
+    font-weight: bold; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem;
+    margin-bottom: 8px; width: fit-content;
+  }
+  .game-card.completed .game-num { background: #a7f3d0; color: #065f46; }
+  .game-title { font-size: 1.05rem; font-weight: bold; margin: 4px 0; }
+  .game-desc { font-size: 0.85rem; color: #64748b; margin-bottom: 12px; }
+  .game-stars { font-weight: bold; color: #d97706; font-size: 0.9rem; }
+
+  .play-area {
+    background: white; border-radius: 20px; padding: 24px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+  }
+  .play-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px solid #f1f5f9; padding-bottom: 14px; margin-bottom: 20px;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .btn-back {
+    background: #f1f5f9; border: none; padding: 8px 16px; border-radius: 10px;
+    font-weight: bold; cursor: pointer; color: #334155;
+  }
+  .btn-back:hover { background: #e2e8f0; }
+
+  .q-box {
+    background: #f8fafc; border-radius: 14px; padding: 16px;
+    margin-bottom: 16px; border-left: 5px solid var(--primary);
+  }
+  .q-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; }
+  .options-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .opt-btn {
+    padding: 10px 16px; border: 2px solid #cbd5e1; border-radius: 10px;
+    background: white; font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .opt-btn:hover { border-color: var(--primary); background: #eef2ff; }
+  .opt-btn.correct { background: #d1fae5; border-color: var(--success); color: #065f46; }
+  .opt-btn.wrong { background: #fee2e2; border-color: var(--danger); color: #991b1b; }
+
+  .word-bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .word-chip {
+    background: #e0e7ff; color: #3730a3; padding: 8px 14px;
+    border-radius: 10px; font-weight: bold; cursor: pointer;
+    border: 2px solid #c7d2fe; user-select: none;
+  }
+  .word-chip.used { opacity: 0.4; pointer-events: none; }
+  .sentence-slot {
+    min-height: 46px; background: white; border: 2px dashed #94a3b8;
+    border-radius: 10px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px;
+    align-items: center; margin-bottom: 10px;
+  }
+
+  .btn-action {
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    color: white; border: none; padding: 12px 24px; border-radius: 12px;
+    font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 10px;
+  }
+  .btn-action:hover { opacity: 0.92; }
+
+  .cheat-card, .fact-card {
+    background: white; border-radius: 16px; padding: 20px;
+    margin-bottom: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+  .cheat-card h3, .fact-card h3 { margin-top: 0; color: var(--primary); }
+  table.vocab-table {
+    width: 100%; border-collapse: collapse; margin-top: 10px;
+  }
+  table.vocab-table th, table.vocab-table td {
+    border: 1px solid #e2e8f0; padding: 10px; text-align: left;
+  }
+  table.vocab-table th { background: #eef2ff; color: #3730a3; }
+  .speak-btn {
+    background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px;
+    padding: 4px 8px; cursor: pointer; font-size: 0.85rem;
+  }
+
+  .chest-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px; margin-top: 16px;
+  }
+  .gift-box {
+    background: white; border-radius: 16px; padding: 20px; text-align: center;
+    border: 3px solid #e2e8f0; transition: all 0.2s;
+  }
+  .gift-box.unlocked { border-color: #f59e0b; background: #fffbeb; }
+  .gift-emoji { font-size: 3rem; margin-bottom: 8px; }
+
+  .cert-wrapper {
+    background: #fffbeb; border: 12px double #d97706; border-radius: 20px;
+    padding: 36px 24px; text-align: center; max-width: 750px; margin: 0 auto;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+  }
+  .cert-title { font-size: 2.2rem; color: #b45309; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 2px; }
+  .cert-input {
+    font-size: 1.4rem; text-align: center; border: none; border-bottom: 3px solid #d97706;
+    background: transparent; padding: 6px 12px; font-weight: bold; color: #1e293b;
+    width: 80%; max-width: 400px; margin: 14px 0;
+  }
+  .family-tree-diagram {
+    background: #f0fdf4; border: 2px solid #86efac; border-radius: 14px;
+    padding: 16px; text-align: center; margin-bottom: 16px;
+  }
+  .tree-level { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin: 8px 0; }
+  .tree-node {
+    background: #84cc16; color: white; font-weight: bold;
+    padding: 8px 16px; border-radius: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  }
+  @media print {
+    header, nav, .no-print { display: none !important; }
+    body { background: white; }
+    .cert-wrapper { box-shadow: none; border: 10px double #d97706; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <h1>🇬🇧🇷🇺 Spotlight: Families Near and Far!</h1>
+    <p>20 интерактивных игр • Семьи в Великобритании, Австралии и России</p>
+  </div>
+  <div class="stats-bar">
+    <div class="badge">⭐ Звёзды: <span id="starCount">0</span> / 300</div>
+    <div class="badge">🏆 Игр: <span id="completedCount">0</span> / 20</div>
+    <button class="btn-music" id="musicBtn" onclick="toggleMusic()">🎵 Музыка: ВЫКЛ</button>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="switchTab('games', this)">🎮 20 Игр</button>
+  <button class="tab-btn" onclick="switchTab('cheatsheet', this)">📖 Шпаргалка (RU/EN)</button>
+  <button class="tab-btn" onclick="switchTab('facts', this)">🌍 Факты о странах</button>
+  <button class="tab-btn" onclick="switchTab('gifts', this)">🎁 Сундук с подарками</button>
+  <button class="tab-btn" onclick="switchTab('certificate', this)">📜 Сертификат</button>
+</nav>
+
+<div class="container">
+
+  <!-- SECTION: 20 GAMES -->
+  <div id="sec-games" class="section active">
+    <div id="gamesMenu">
+      <div class="games-grid" id="gamesGrid"></div>
+    </div>
+    <div id="gameStage" style="display:none;">
+      <div class="play-area">
+        <div class="play-header">
+          <button class="btn-back" onclick="closeGame()">⬅ Назад к списку игр</button>
+          <h2 id="stageTitle" style="margin:0; font-size:1.3rem;">Игра</h2>
+          <div class="badge" style="background:#fef3c7; color:#b45309;">Награда: +15 ⭐</div>
+        </div>
+        <div id="stageContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: CHEATSHEET -->
+  <div id="sec-cheatsheet" class="section">
+    <div class="cheat-card">
+      <h3>📖 Шпаргалка по текстам учебника (Spotlight on the UK & Russia)</h3>
+      <p>Нажми на кнопку 🔊, чтобы прослушать правильное английское произношение слов и имён!</p>
+      <table class="vocab-table">
+        <tr><th>Английское слово</th><th>Транскрипция / Чтение</th><th>Перевод на русский</th><th>Озвучка</th></tr>
+        <tr><td><b>family</b></td><td>[ˈfæməli] фэмили</td><td>семья</td><td><button class="speak-btn" onclick="speak('family')">🔊 Слушать</button></td></tr>
+        <tr><td><b>mum / mother</b></td><td>[mʌm] мам</td><td>мама</td><td><button class="speak-btn" onclick="speak('mum')">🔊 Слушать</button></td></tr>
+        <tr><td><b>dad / father</b></td><td>[dæd] дэд</td><td>папа</td><td><button class="speak-btn" onclick="speak('dad')">🔊 Слушать</button></td></tr>
+        <tr><td><b>little sister</b></td><td>[ˈlɪtl ˈsɪstə] литл систэ</td><td>младшая сестра</td><td><button class="speak-btn" onclick="speak('little sister')">🔊 Слушать</button></td></tr>
+        <tr><td><b>brother</b></td><td>[ˈbrʌðə] бразэ</td><td>брат</td><td><button class="speak-btn" onclick="speak('brother')">🔊 Слушать</button></td></tr>
+        <tr><td><b>grandma</b></td><td>[ˈɡrænmɑː] грэнма</td><td>бабушка</td><td><button class="speak-btn" onclick="speak('grandma')">🔊 Слушать</button></td></tr>
+        <tr><td><b>grandpa</b></td><td>[ˈɡrænpɑː] грэнпа</td><td>дедушка</td><td><button class="speak-btn" onclick="speak('grandpa')">🔊 Слушать</button></td></tr>
+        <tr><td><b>aunt</b></td><td>[ɑːnt] ант</td><td>тётя</td><td><button class="speak-btn" onclick="speak('aunt')">🔊 Слушать</button></td></tr>
+        <tr><td><b>uncle</b></td><td>[ˈʌŋkl] анкл</td><td>дядя</td><td><button class="speak-btn" onclick="speak('uncle')">🔊 Слушать</button></td></tr>
+        <tr><td><b>cousins</b></td><td>[ˈkʌznz] казнз</td><td>двоюродные братья и сёстры</td><td><button class="speak-btn" onclick="speak('cousins')">🔊 Слушать</button></td></tr>
+        <tr><td><b>grandchildren</b></td><td>[ˈɡræntʃɪldrən] грэнчилдрэн</td><td>внуки</td><td><button class="speak-btn" onclick="speak('grandchildren')">🔊 Слушать</button></td></tr>
+        <tr><td><b>pet rabbit</b></td><td>[pet ˈræbɪt] пет рэбит</td><td>домашний кролик</td><td><button class="speak-btn" onclick="speak('pet rabbit')">🔊 Слушать</button></td></tr>
+        <tr><td><b>capital city</b></td><td>[ˈkæpɪtl ˈsɪti] кэпитл сити</td><td>столица</td><td><button class="speak-btn" onclick="speak('capital city')">🔊 Слушать</button></td></tr>
+        <tr><td><b>family tree</b></td><td>[ˈfæməli triː] фэмили три</td><td>семейное древо</td><td><button class="speak-btn" onclick="speak('family tree')">🔊 Слушать</button></td></tr>
+      </table>
+    </div>
+
+    <div class="cheat-card">
+      <h3>📝 Краткий пересказ двух текстов и ответы на задания</h3>
+      <p><b>1. Семья Сэма Адамса (Великобритания и Австралия):</b><br>
+      Сэм Адамс живёт в Великобритании (the UK). Его маму зовут Лора (Laura), папу — Крис (Chris), а младшую сестру — Патти (Patti), ей всего 1 годик. Бабушка Бекки (Becky) и дедушка Джек (Jack) живут в Австралии (Australia), в столице — городе Канберра (Canberra).</p>
+      <p><b>2. Семья Даши (Россия):</b><br>
+      Дарья (коротко Даша) живёт в Москве, ей 9 лет, она учится в 3 классе (Year 3). У неё есть домашний кролик Степашка (Stepashka). Её маму зовут Ирина (Irina), папу — Сергей (Sergei). У папы есть сестра Анна (Anna) — это тётя Даши. Дядю зовут Станислав (Stanislav). У тёти и дяди двое детей: Тима (Tima) и Катя (Katya) — они двоюродные брат и сестра Даши (cousins). Бабушку и дедушку зовут Галина (Galina) и Геннадий (Gennady), у них трое внуков (Dasha, Tima, Katya).</p>
+      <p><b>3. Грамматика на заметку:</b><br>
+      • <b>I've got / He's got / She's got</b> — У меня / у него / у неё есть.<br>
+      • <b>I haven't got a brother or a sister</b> — У меня нет ни брата, ни сестры.<br>
+      • <b>Dasha's mum / cousins' names</b> — притяжательный падеж ('s показывает принадлежность).</p>
+    </div>
+  </div>
+
+  <!-- SECTION: COUNTRY FACTS -->
+  <div id="sec-facts" class="section">
+    <div class="fact-card">
+      <h3>🇬🇧 Семьи и традиции в Великобритании (The UK)</h3>
+      <ul>
+        <li><b>Обращение к родителям:</b> В Британии дети часто называют маму <i>Mum</i> или <i>Mummy</i>, а папу — <i>Dad</i> или <i>Daddy</i>.</li>
+        <li><b>Воскресный семейный обед (Sunday Roast):</b> По воскресеньям британские семьи любят собираться вместе за большим столом с запечённым мясом, картофелем и овощами.</li>
+        <li><b>Любовь к питомцам:</b> Почти в каждой второй британской семье есть домашние животные — собаки, кошки или кролики, которых считают полноправными членами семьи.</li>
+        <li><b>Флаг Великобритании (Union Jack):</b> Состоит из трёх цветов — синего (blue), красного (red) и белого (white).</li>
+      </ul>
+    </div>
+
+    <div class="fact-card">
+      <h3>🇦🇺 Семьи в Австралии (Australia)</h3>
+      <ul>
+        <li><b>Столица Австралии:</b> Многие думают, что столица — Сидней, но на самом деле столица Австралии — город <b>Канберра (Canberra)</b>, где живут бабушка и дедушка Сэма!</li>
+        <li><b>Отдых на природе:</b> Поскольку в Австралии много солнца, семьи обожают устраивать барбекю (BBQ) на заднем дворе или на пляже.</li>
+        <li><b>Флаг Австралии:</b> Как и у Великобритании, цвета флага Австралии — синий (blue), красный (red) и белый (white), с изображением созвездия Южный Крест.</li>
+      </ul>
+    </div>
+
+    <div class="fact-card">
+      <h3>🇷🇺 Семьи и традиции в России (Russia)</h3>
+      <ul>
+        <li><b>Большие дружные семьи:</b> В России очень ценят связь поколений — бабушки и дедушки активно помогают воспитывать внуков и часто проводят время на даче всей семьёй.</li>
+        <li><b>Уменьшительно-ласкательные имена:</b> В русском языке у имён есть короткие и ласковые формы: Дарья — Даша, Тимофей — Тима, Екатерина — Катя. В английском это объясняют фразой <i>"Daria, Dasha for short"</i>.</li>
+        <li><b>Флаг России (Триколор):</b> Состоит из трёх горизонтальных полос: белой (white), синей (blue) и красной (red) — те же три цвета, что и у флагов Великобритании и Австралии!</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SECTION: GIFTS -->
+  <div id="sec-gifts" class="section">
+    <div class="cheat-card">
+      <h3>🎁 Сундук с подарками за звёзды!</h3>
+      <p>Проходи игры, собирай звёзды (до 300 ⭐) и открывай секретные награды! Нажми на открытый подарок, чтобы получить поздравление.</p>
+      <div class="chest-grid" id="giftsGrid"></div>
+    </div>
+  </div>
+
+  <!-- SECTION: CERTIFICATE -->
+  <div id="sec-certificate" class="section">
+    <div class="cert-wrapper">
+      <div style="font-size:3rem;">🏆🇬🇧🇷🇺🇦🇺🏆</div>
+      <h2 class="cert-title">Certificate of Achievement</h2>
+      <p style="font-size:1.1rem; color:#78350f;">Настоящим сертификатом награждается</p>
+      <input type="text" class="cert-input" id="studentName" placeholder="Впиши своё имя и фамилию...">
+      <p style="font-size:1.05rem; line-height:1.6;">
+        за блестящее прохождение интерактивного курса по английскому языку<br>
+        <b>«Spotlight: Families Near and Far & Families in Russia»</b>!
+      </p>
+      <div style="font-size:1.3rem; font-weight:bold; color:#b45309; margin:16px 0;">
+        Собрано звёзд: <span id="certStars">0</span> / 300 ⭐ | Пройдено игр: <span id="certGames">0</span> / 20
+      </div>
+      <p style="font-size:0.9rem; color:#92400e;">Дата выдачи: <span id="certDate"></span></p>
+      <button class="btn-action no-print" onclick="window.print()">🖨️ Распечатать / Сохранить в PDF</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// --- STATE & AUDIO ---
+let completedGames = new Set();
+let musicPlaying = false;
+let audioCtx = null;
+let musicInterval = null;
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playTone(freq, duration = 0.18, type = 'sine', vol = 0.08) {
+  try {
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+
+function playSuccess() {
+  playTone(523.25, 0.12);
+  setTimeout(() => playTone(659.25, 0.12), 110);
+  setTimeout(() => playTone(783.99, 0.25), 220);
+}
+
+function playError() {
+  playTone(220, 0.25, 'sawtooth', 0.06);
+}
+
+function toggleMusic() {
+  const btn = document.getElementById('musicBtn');
+  if (musicPlaying) {
+    clearInterval(musicInterval);
+    musicPlaying = false;
+    btn.textContent = '🎵 Музыка: ВЫКЛ';
+  } else {
+    initAudio();
+    const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 783.99];
+    let idx = 0;
+    musicPlaying = true;
+    btn.textContent = '🎶 Музыка: ВКЛ';
+    musicInterval = setInterval(() => {
+      playTone(melody[idx % melody.length], 0.35, 'triangle', 0.035);
+      idx++;
+    }, 450);
+  }
+}
+
+function speak(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-GB';
+    utter.rate = 0.9;
+    window.speechSynthesis.speak(utter);
+  }
+}
+
+// --- DATA FOR 20 GAMES ---
+const gamesData = [
+  {
+    id: 1, title: "Yes or No: Семья Сэма", desc: "Упражнение 1 со страницы учебника (Spotlight on the UK)", type: "quiz",
+    questions: [
+      { q: "1. Sam is from Australia.", opts: ["Yes", "No"], ans: "No" },
+      { q: "2. His sister is one.", opts: ["Yes", "No"], ans: "Yes" },
+      { q: "3. Chris is his grandfather.", opts: ["Yes", "No"], ans: "No" },
+      { q: "4. Jack and Becky live in the UK.", opts: ["Yes", "No"], ans: "No" },
+      { q: "5. The flags of the UK and Australia are blue, red and white.", opts: ["Yes", "No"], ans: "Yes" }
+    ]
+  },
+  {
+    id: 2, title: "Вопросы по древу Даши", desc: "Упражнение 1 со страницы Spotlight on Russia", type: "quiz",
+    questions: [
+      { q: "1. Who are Galina and Gennady?", opts: ["Dasha's grandma and grandpa", "Dasha's mum and dad", "Dasha's aunt and uncle"], ans: "Dasha's grandma and grandpa" },
+      { q: "2. Has Dasha got a sister or a brother?", opts: ["Yes, she has", "No, she hasn't"], ans: "No, she hasn't" },
+      { q: "3. What are her cousins' names?", opts: ["Irina and Sergei", "Tima and Katya", "Anna and Stanislav"], ans: "Tima and Katya" },
+      { q: "4. How many grandchildren have Galina and Gennady got?", opts: ["Two", "Three", "Four"], ans: "Three" }
+    ]
+  },
+  {
+    id: 3, title: "Кто есть кто у Сэма?", desc: "Соотнеси имена родственников Сэма Адамса", type: "quiz",
+    questions: [
+      { q: "Laura is Sam's ...", opts: ["mum", "grandma", "sister"], ans: "mum" },
+      { q: "Chris is Sam's ...", opts: ["grandpa", "dad", "uncle"], ans: "dad" },
+      { q: "Patti is Sam's ...", opts: ["little sister", "cousin", "aunt"], ans: "little sister" },
+      { q: "Jack is Sam's ...", opts: ["dad", "grandpa", "brother"], ans: "grandpa" },
+      { q: "Becky is Sam's ...", opts: ["mum", "aunt", "grandma"], ans: "grandma" }
+    ]
+  },
+  {
+    id: 4, title: "Семейное древо Даши", desc: "Определи родственные связи в русской семье", type: "quiz",
+    questions: [
+      { q: "Irina is Dasha's ...", opts: ["mum", "aunt", "grandma"], ans: "mum" },
+      { q: "Sergei is Dasha's ...", opts: ["uncle", "dad", "grandpa"], ans: "dad" },
+      { q: "Anna is Dasha's ...", opts: ["sister", "aunt", "cousin"], ans: "aunt" },
+      { q: "Stanislav is Dasha's ...", opts: ["dad", "grandpa", "uncle"], ans: "uncle" },
+      { q: "Stepashka is Dasha's ...", opts: ["pet rabbit", "brother", "cousin"], ans: "pet rabbit" }
+    ]
+  },
+  {
+    id: 5, title: "Переводчик слов (EN -> RU)", desc: "Выбери правильный перевод английских слов", type: "quiz",
+    questions: [
+      { q: "aunt", opts: ["дядя", "тётя", "бабушка"], ans: "тётя" },
+      { q: "uncle", opts: ["дядя", "брат", "дедушка"], ans: "дядя" },
+      { q: "cousins", opts: ["родители", "внуки", "двоюродные братья и сёстры"], ans: "двоюродные братья и сёстры" },
+      { q: "grandchildren", opts: ["дедушки", "внуки", "друзья"], ans: "внуки" },
+      { q: "capital city", opts: ["деревня", "столица", "страна"], ans: "столица" }
+    ]
+  },
+  {
+    id: 6, title: "Обратный перевод (RU -> EN)", desc: "Вспомни, как эти слова пишутся по-английски", type: "quiz",
+    questions: [
+      { q: "младшая сестра", opts: ["little sister", "big brother", "pet rabbit"], ans: "little sister" },
+      { q: "семейное древо", opts: ["family house", "family tree", "family name"], ans: "family tree" },
+      { q: "домашний кролик", opts: ["pet cat", "pet dog", "pet rabbit"], ans: "pet rabbit" },
+      { q: "дедушка", opts: ["grandma", "grandpa", "dad"], ans: "grandpa" }
+    ]
+  },
+  {
+    id: 7, title: "Города и страны", desc: "Кто и где живёт? Проверь свою внимательность", type: "quiz",
+    questions: [
+      { q: "Where is Sam Adams from?", opts: ["The UK", "Australia", "Russia"], ans: "The UK" },
+      { q: "Where do Jack and Becky live?", opts: ["London", "Canberra", "Moscow"], ans: "Canberra" },
+      { q: "Canberra is the capital city of ...", opts: ["the UK", "Russia", "Australia"], ans: "Australia" },
+      { q: "Where does Dasha live?", opts: ["Moscow", "Canberra", "London"], ans: "Moscow" }
+    ]
+  },
+  {
+    id: 8, title: "Возраст и школа", desc: "Числа и факты из двух текстов", type: "quiz",
+    questions: [
+      { q: "How old is Sam's little sister Patti?", opts: ["One", "Three", "Nine"], ans: "One" },
+      { q: "How old is Dasha?", opts: ["Eight", "Nine", "Ten"], ans: "Nine" },
+      { q: "What year is Dasha in at school?", opts: ["Year 2", "Year 3", "Year 4"], ans: "Year 3" },
+      { q: "How many children have Anna and Stanislav got?", opts: ["One", "Two", "Three"], ans: "Two" }
+    ]
+  },
+  {
+    id: 9, title: "Собери фразу Сэма", desc: "Расставь слова в правильном порядке", type: "scramble",
+    sentences: [
+      ["Hello!", "I'm", "Sam", "Adams."],
+      ["I'm", "from", "the", "UK."],
+      ["She's", "only", "one!"]
+    ]
+  },
+  {
+    id: 10, title: "Собери фразу о бабушке и дедушке", desc: "Построй предложения из текста про Австралию", type: "scramble",
+    sentences: [
+      ["Their", "names", "are", "Jack", "and", "Becky."],
+      ["They", "live", "in", "Australia."],
+      ["Canberra", "is", "the", "capital", "city."]
+    ]
+  },
+  {
+    id: 11, title: "Собери фразу Даши", desc: "Составь предложения из рассказа Даши", type: "scramble",
+    sentences: [
+      ["My", "name's", "Daria,", "Dasha", "for", "short."],
+      ["I", "live", "in", "Moscow."],
+      ["I've", "got", "a", "big", "family."]
+    ]
+  },
+  {
+    id: 12, title: "Собери фразу о родных Даши", desc: "Построй предложения про тётю, дядю и кузенов", type: "scramble",
+    sentences: [
+      ["My", "mum's", "name", "is", "Irina."],
+      ["Her", "name's", "Anna."],
+      ["They're", "my", "cousins."]
+    ]
+  },
+  {
+    id: 13, title: "Вставь пропущенное слово (Текст 1)", desc: "Заполни пропуски в рассказе Сэма", type: "quiz",
+    questions: [
+      { q: "Meet my ___!", opts: ["family", "rabbit", "school"], ans: "family" },
+      { q: "Can you see my ___ sister, Patti?", opts: ["big", "little", "old"], ans: "little" },
+      { q: "This is my ___ and this is my grandpa.", opts: ["aunt", "mum", "grandma"], ans: "grandma" },
+      { q: "They live in Australia, in Canberra, the ___ city.", opts: ["capital", "small", "russian"], ans: "capital" }
+    ]
+  },
+  {
+    id: 14, title: "Вставь пропущенное слово (Текст 2)", desc: "Заполни пропуски в рассказе Даши", type: "quiz",
+    questions: [
+      { q: "This is me and my ___ rabbit Stepashka.", opts: ["toy", "pet", "big"], ans: "pet" },
+      { q: "It's a big ___ and I like it here.", opts: ["tree", "city", "flag"], ans: "city" },
+      { q: "Look at my family ___!", opts: ["tree", "name", "year"], ans: "tree" },
+      { q: "We love to talk and ___ together!", opts: ["sleep", "play", "swim"], ans: "play" }
+    ]
+  },
+  {
+    id: 15, title: "Грамматика: have got / has got", desc: "Выбери правильную форму глагола", type: "quiz",
+    questions: [
+      { q: "I ___ got a big family.", opts: ["have", "has"], ans: "have" },
+      { q: "My dad ___ got a sister.", opts: ["have", "has"], ans: "has" },
+      { q: "I ___ got a brother or a sister.", opts: ["haven't", "hasn't"], ans: "haven't" },
+      { q: "My aunt and my uncle ___ got two children.", opts: ["have", "has"], ans: "have" }
+    ]
+  },
+  {
+    id: 16, title: "Чей? Притяжательный падеж", desc: "Потренируй my, his, her, their", type: "quiz",
+    questions: [
+      { q: "Sam talks about ___ sister Patti.", opts: ["his", "her", "their"], ans: "his" },
+      { q: "Jack and Becky live in Australia. ___ names are Jack and Becky.", opts: ["His", "Her", "Their"], ans: "Their" },
+      { q: "Dasha has got an aunt. ___ name's Anna.", opts: ["His", "Her", "My"], ans: "Her" },
+      { q: "Dasha says: '___ mum's name is Irina.'", opts: ["My", "His", "Their"], ans: "My" }
+    ]
+  },
+  {
+    id: 17, title: "Флаги и цвета", desc: "Упражнение 2: цвета флагов России, Британии и Австралии", type: "quiz",
+    questions: [
+      { q: "Какого цвета российский флаг? (По-английски)", opts: ["White, blue and red", "Green, yellow and blue", "Black, red and yellow"], ans: "White, blue and red" },
+      { q: "Какого цвета флаг Великобритании (the UK)?", opts: ["Blue, red and white", "Red and yellow", "Blue and white"], ans: "Blue, red and white" },
+      { q: "Какого цвета флаг Австралии?", opts: ["Green and gold", "Blue, red and white", "Red, white and green"], ans: "Blue, red and white" }
+    ]
+  },
+  {
+    id: 18, title: "Найди лишнее слово", desc: "Одно слово в ряду не подходит по смыслу", type: "quiz",
+    questions: [
+      { q: "Выбери лишнее слово:", opts: ["mum", "dad", "rabbit", "sister"], ans: "rabbit" },
+      { q: "Выбери лишнее слово:", opts: ["Australia", "Russia", "Canberra", "the UK"], ans: "Canberra" },
+      { q: "Выбери лишнее слово:", opts: ["Galina", "Gennady", "Stepashka", "Irina"], ans: "Stepashka" },
+      { q: "Выбери лишнее слово:", opts: ["aunt", "uncle", "cousin", "capital"], ans: "capital" }
+    ]
+  },
+  {
+    id: 19, title: "Аудирование: Угадай на слух", desc: "Нажми кнопку озвучки и выбери услышанное слово", type: "listening",
+    words: [
+      { word: "grandma", opts: ["grandma", "grandpa", "aunt"] },
+      { word: "cousins", opts: ["sisters", "cousins", "brothers"] },
+      { word: "capital city", opts: ["family tree", "pet rabbit", "capital city"] },
+      { word: "uncle", opts: ["uncle", "mum", "dad"] }
+    ]
+  },
+  {
+    id: 20, title: "Финальный супер-квиз!", desc: "Проверь все знания по обеим страницам учебника", type: "quiz",
+    questions: [
+      { q: "Who is Sergei's sister?", opts: ["Irina", "Anna", "Katya"], ans: "Anna" },
+      { q: "Who is Sam's dad?", opts: ["Jack", "Chris", "Stanislav"], ans: "Chris" },
+      { q: "Who are Galina and Gennady's children?", opts: ["Sergei and Anna", "Irina and Stanislav", "Dasha, Tima and Katya"], ans: "Sergei and Anna" },
+      { q: "What is the name of Dasha's pet?", opts: ["Patti", "Stepashka", "Becky"], ans: "Stepashka" },
+      { q: "Where is Canberra?", opts: ["In the UK", "In Russia", "In Australia"], ans: "In Australia" }
+    ]
+  }
+];
+
+const giftsData = [
+  { stars: 30, emoji: "🐰", title: "Кролик Степашка", msg: "Ура! Ты открыл первого питомца — пушистого кролика Степашку из Москвы!" },
+  { stars: 75, emoji: "🇬🇧", title: "Лондонский автобус", msg: "Отлично! Красный двухэтажный автобус из Великобритании теперь в твоей коллекции!" },
+  { stars: 120, emoji: "🦘", title: "Кенгуру из Канберры", msg: "Супер! Весёлый кенгуру передаёт привет от бабушки Бекки и дедушки Джека!" },
+  { stars: 180, emoji: "🌳", title: "Волшебное Семейное Древо", msg: "Браво! Ты настоящий эксперт по семейным связям!" },
+  { stars: 240, emoji: "👑", title: "Корона Знатока Spotlight", msg: "Потрясающе! Ты знаешь английские слова на «отлично»!" },
+  { stars: 300, emoji: "🏆", title: "Золотой Кубок Чемпиона", msg: "ПОБЕДА! Все 300 звёзд собраны! Обязательно распечатай свой сертификат!" }
+];
+
+// --- UI RENDERING ---
+function renderMenu() {
+  const grid = document.getElementById('gamesGrid');
+  grid.innerHTML = '';
+  gamesData.forEach(g => {
+    const isDone = completedGames.has(g.id);
+    const card = document.createElement('div');
+    card.className = 'game-card' + (isDone ? ' completed' : '');
+    card.onclick = () => openGame(g.id);
+    card.innerHTML = `
+      <div>
+        <div class="game-num">Игра #${g.id} ${isDone ? '✅' : ''}</div>
+        <div class="game-title">${g.title}</div>
+        <div class="game-desc">${g.desc}</div>
+      </div>
+      <div class="game-stars">${isDone ? 'Выполнено! +15 ⭐' : 'Награда: +15 ⭐'}</div>
+    `;
+    grid.appendChild(card);
+  });
+  updateStats();
+}
+
+function updateStats() {
+  const stars = completedGames.size * 15;
+  document.getElementById('starCount').textContent = stars;
+  document.getElementById('completedCount').textContent = completedGames.size;
+  document.getElementById('certStars').textContent = stars;
+  document.getElementById('certGames').textContent = completedGames.size;
+  renderGifts(stars);
+}
+
+function renderGifts(stars) {
+  const grid = document.getElementById('giftsGrid');
+  grid.innerHTML = '';
+  giftsData.forEach(gift => {
+    const unlocked = stars >= gift.stars;
+    const box = document.createElement('div');
+    box.className = 'gift-box' + (unlocked ? ' unlocked' : '');
+    box.innerHTML = `
+      <div class="gift-emoji">${unlocked ? gift.emoji : '🔒'}</div>
+      <div style="font-weight:bold; margin-bottom:6px;">${unlocked ? gift.title : 'Закрытый сундук'}</div>
+      <div style="font-size:0.85rem; color:#64748b;">Нужно: ${gift.stars} ⭐</div>
+      ${unlocked ? `<button class="btn-action" style="padding:6px 12px; font-size:0.85rem;" onclick="alert('${gift.msg}')">Открыть!</button>` : ''}
+    `;
+    grid.appendChild(box);
+  });
+}
+
+function switchTab(tabName, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + tabName).classList.add('active');
+  btn.classList.add('active');
+  if (tabName === 'games') closeGame();
+}
+
+function closeGame() {
+  document.getElementById('gameStage').style.display = 'none';
+  document.getElementById('gamesMenu').style.display = 'block';
+  renderMenu();
+}
+
+function openGame(id) {
+  const game = gamesData.find(g => g.id === id);
+  document.getElementById('gamesMenu').style.display = 'none';
+  document.getElementById('gameStage').style.display = 'block';
+  document.getElementById('stageTitle').textContent = `Игра #${game.id}: ${game.title}`;
+  const container = document.getElementById('stageContent');
+  container.innerHTML = '';
+
+  if (game.id === 2 || game.id === 4) {
+    container.innerHTML += `
+      <div class="family-tree-diagram">
+        <div style="font-weight:bold; margin-bottom:6px;">🌳 Семейное древо Даши (Подсказка)</div>
+        <div class="tree-level"><span class="tree-node">Galina</span><span class="tree-node">Gennady</span></div>
+        <div class="tree-level"><span class="tree-node">Irina</span><span class="tree-node">Sergei</span><span class="tree-node">Anna</span><span class="tree-node">Stanislav</span></div>
+        <div class="tree-level"><span class="tree-node" style="background:#16a34a;">Dasha</span><span class="tree-node">Tima</span><span class="tree-node">Katya</span></div>
+      </div>
+    `;
+  }
+
+  let solvedCount = 0;
+  const totalItems = game.type === 'quiz' ? game.questions.length : (game.type === 'scramble' ? game.sentences.length : game.words.length);
+
+  function markItemSolved() {
+    solvedCount++;
+    playSuccess();
+    if (solvedCount >= totalItems) {
+      completedGames.add(game.id);
+      updateStats();
+      const banner = document.createElement('div');
+      banner.style.cssText = 'background:#d1fae5; border:2px solid #10b981; color:#065f46; padding:16px; border-radius:14px; text-align:center; font-weight:bold; font-size:1.1rem; margin-top:16px;';
+      banner.innerHTML = `🎉 Поздравляем! Игра пройдена! Ты получаешь +15 ⭐! <br><button class="btn-action" onclick="closeGame()">К следующим играм ➡</button>`;
+      container.appendChild(banner);
+    }
+  }
+
+  if (game.type === 'quiz') {
+    game.questions.forEach((item, idx) => {
+      const box = document.createElement('div');
+      box.className = 'q-box';
+      box.innerHTML = `<div class="q-text">${item.q}</div>`;
+      const row = document.createElement('div');
+      row.className = 'options-row';
+      let answered = false;
+      item.opts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (answered) return;
+          if (opt === item.ans) {
+            answered = true;
+            btn.classList.add('correct');
+            speak(opt);
+            markItemSolved();
+          } else {
+            btn.classList.add('wrong');
+            playError();
+          }
+        };
+        row.appendChild(btn);
+      });
+      box.appendChild(row);
+      container.appendChild(box);
+    });
+  } else if (game.type === 'scramble') {
+    game.sentences.forEach((wordsArr, sIdx) => {
+      const box = document.createElement('div');
+      box.className = 'q-box';
+      box.innerHTML = `<div class="q-text">Предложение #${sIdx + 1}: Нажимай на слова по порядку</div>`;
+      const slot = document.createElement('div');
+      slot.className = 'sentence-slot';
+      const bank = document.createElement('div');
+      bank.className = 'word-bank';
+
+      let currentWords = [];
+      let solved = false;
+      const shuffled = [...wordsArr].sort(() => Math.random() - 0.5);
+
+      shuffled.forEach(w => {
+        const chip = document.createElement('span');
+        chip.className = 'word-chip';
+        chip.textContent = w;
+        chip.onclick = () => {
+          if (solved || chip.classList.contains('used')) return;
+          chip.classList.add('used');
+          currentWords.push(w);
+          const placed = document.createElement('span');
+          placed.className = 'word-chip';
+          placed.textContent = w;
+          placed.onclick = () => {
+            if (solved) return;
+            slot.removeChild(placed);
+            chip.classList.remove('used');
+            currentWords = currentWords.filter((item, i) => i !== currentWords.indexOf(w));
+          };
+          slot.appendChild(placed);
+
+          if (currentWords.length === wordsArr.length) {
+            if (currentWords.join(' ') === wordsArr.join(' ')) {
+              solved = true;
+              slot.style.borderColor = '#10b981';
+              slot.style.background = '#ecfdf5';
+              speak(wordsArr.join(' '));
+              markItemSolved();
+            } else {
+              playError();
+              slot.style.borderColor = '#ef4444';
+              setTimeout(() => {
+                slot.innerHTML = '';
+                slot.style.borderColor = '#94a3b8';
+                currentWords = [];
+                bank.querySelectorAll('.word-chip').forEach(c => c.classList.remove('used'));
+              }, 700);
+            }
+          }
+        };
+        bank.appendChild(chip);
+      });
+
+      box.appendChild(slot);
+      box.appendChild(bank);
+      container.appendChild(box);
+    });
+  } else if (game.type === 'listening') {
+    game.words.forEach((item, idx) => {
+      const box = document.createElement('div');
+      box.className = 'q-box';
+      box.innerHTML = `<div class="q-text">Задание #${idx + 1}: <button class="speak-btn" onclick="speak('${item.word}')">🔊 Прослушать слово</button></div>`;
+      const row = document.createElement('div');
+      row.className = 'options-row';
+      let answered = false;
+      item.opts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (answered) return;
+          if (opt === item.word) {
+            answered = true;
+            btn.classList.add('correct');
+            markItemSolved();
+          } else {
+            btn.classList.add('wrong');
+            playError();
+          }
+        };
+        row.appendChild(btn);
+      });
+      box.appendChild(row);
+      container.appendChild(box);
+    });
+  }
+}
+
+document.getElementById('certDate').textContent = new Date().toLocaleDateString('ru-RU');
+renderMenu();
+</script>
+</body>
+</html>
